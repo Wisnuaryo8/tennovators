@@ -1,0 +1,296 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, #f8d748 100%);
+}
+
+.art {
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 25px 57px 0;
+}
+
+.utLogo {
+  width: 250px;
+  height: auto;
+}
+
+.tagline {
+  width: 169px;
+  height: auto;
+}
+
+.main {
+  position: relative;
+  z-index: 1;
+  padding: 54px 57px 46px;
+}
+
+.card {
+  width: 513px;
+  max-width: 100%;
+  min-height: 629px;
+  padding: 80px 24px 24px;
+  background: #fff;
+  border-radius: 15.1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: 293px;
+  height: auto;
+}
+
+.description {
+  margin-top: 22.6px;
+  max-width: 465px;
+  font-family: var(--font-sf);
+  font-size: 16.9px;
+  line-height: 24.5px;
+  letter-spacing: 0.003em;
+  text-align: center;
+  color: var(--text);
+}
+
+.description b {
+  font-weight: 700;
+}
+
+.form {
+  width: 100%;
+  margin-top: 30.2px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7.5px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3.8px;
+}
+
+.label {
+  font-size: 11.2px;
+  line-height: 16px;
+  letter-spacing: 0.09px;
+  color: #8e8e8e;
+}
+
+.form[data-ready="true"] .label {
+  font-weight: 500;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 15.1px;
+  border: 0.94px solid var(--field-line);
+  border-radius: 3.8px;
+  background: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.controlPassword {
+  height: 38px;
+  padding-right: 47px;
+  position: relative;
+}
+
+.control:focus-within {
+  border-color: var(--gold);
+}
+
+.control input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.control input::placeholder {
+  color: #8f90a6;
+  opacity: 1;
+}
+
+.control input[aria-invalid="true"] {
+  color: var(--danger);
+}
+
+.reveal {
+  position: absolute;
+  right: 41px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.row {
+  margin-top: 21.7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.remember {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7.5px;
+  font-family: var(--font-sf-display);
+  font-weight: 500;
+  font-size: 16.9px;
+  color: #1d1d1d;
+  cursor: pointer;
+}
+
+.remember input {
+  position: absolute;
+  opacity: 0;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.box {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+}
+
+.remember input:not(:checked) + .box::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid #c4c4c4;
+  border-radius: 4px;
+}
+
+.remember input:focus-visible + .box {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.forgot {
+  font-family: var(--font-sf-display);
+  font-weight: 500;
+  font-size: 16.9px;
+  color: var(--link);
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
+.message {
+  min-height: 39.6px;
+  padding-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--danger);
+}
+
+.submit {
+  height: 53px;
+  border-radius: 11.3px;
+  background: #7c7c7c;
+  color: #fff;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.submit[data-ready="true"] {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.submit[data-ready="true"]:hover {
+  background: #f2c900;
+}
+
+.demo {
+  margin-top: 20px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.demo code {
+  font-family: var(--font-sf);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .header {
+    padding: 16px 16px 0;
+  }
+
+  .utLogo {
+    width: 160px;
+  }
+
+  .tagline {
+    width: 110px;
+  }
+
+  .main {
+    padding: 24px 16px 32px;
+  }
+
+  .card {
+    min-height: 0;
+    margin-inline: auto;
+    padding: 40px 20px 24px;
+  }
+
+  .logo {
+    width: 220px;
+  }
+
+  .description {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .remember,
+  .forgot {
+    font-size: 15px;
+  }
+}
