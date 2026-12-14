@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s · UT ACE",
   },
   description:
-    "Front-end build of UT ACE, a carbon management dashboard for heavy equipment operators, designed during an internship at United Tractors.",
+    "Front-end build of UT ACE, a carbon management dashboard for heavy equipment operators at United Tractors.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,8 +1,8 @@
 # UT ACE
 
 Front-end build of **UT ACE**, a carbon management dashboard for heavy equipment
-operators. The prototype was designed in Figma during my internship at United
-Tractors; this repo turns it into a working web app.
+operators at United Tractors. A friend designed the interface in Figma; I built
+this web app from that design.
 
 There is no backend. Sign-in, role checks and the chatbot run in the browser,
 and every figure on the dashboards is sample data copied from the Figma file.
