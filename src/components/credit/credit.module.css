@@ -1,0 +1,283 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  container-type: inline-size;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.grid {
+  display: grid;
+  gap: 24px;
+}
+
+@container (min-width: 900px) {
+  .grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+}
+
+/* Redeem card */
+
+.redeemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--divider);
+}
+
+.balance p {
+  display: flex;
+  flex-direction: column;
+}
+
+.balance span {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+}
+
+.balance strong {
+  font-family: var(--font-sf-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.balance small {
+  font-family: var(--font-rubik);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.amountRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.amount {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: #fff;
+}
+
+.amount:hover {
+  border-color: var(--gold);
+}
+
+.amount:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-color: var(--ink);
+}
+
+.amount[data-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.amount span {
+  font-family: var(--font-sf-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.amount input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--font-sf-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.amount input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.hint {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.error {
+  min-height: 18px;
+  font-family: var(--font-sf);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--danger);
+}
+
+/* How it works */
+
+.howCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.steps {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--yellow);
+  font-family: var(--font-poppins);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* Vouchers */
+
+.note {
+  font-family: var(--font-sf);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.vouchers {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.voucher {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 14px;
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.voucherTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.voucherTop strong {
+  font-family: var(--font-sf-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.voucherTop span {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.code {
+  padding: 8px 10px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-ctl);
+  font-family: var(--font-sf);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+}
+
+.voucherFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.voucherFoot time {
+  font-family: var(--font-sf);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.copyStatus {
+  font-family: var(--font-sf);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--danger);
+}
+
+.copyStatus:empty {
+  display: none;
+}
+
+.confirmText {
+  font-family: var(--font-sf);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text);
+}

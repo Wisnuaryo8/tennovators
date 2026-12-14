@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
+import { Dialog } from "@/components/ui/Dialog";
+import ui from "@/components/ui/ui.module.css";
 import s from "./elearning.module.css";
 
 type Stage = {
@@ -63,6 +65,8 @@ export function ELearning() {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const [open, setOpen] = useState(true);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const done = stages.filter((st) => st.progress >= 100).length;
   const stage = stages[active];
   const q = query.trim().toLowerCase();
   const visible = stages.map((st, i) => ({ st, i })).filter(({ st }) => st.title.toLowerCase().includes(q));
@@ -152,6 +156,16 @@ export function ELearning() {
                 </span>
                 <span className={s.time}>12:07 / 30:28</span>
               </div>
+              <button
+                type="button"
+                className={s.play}
+                aria-label={`Play video: ${stage.title}`}
+                onClick={() => setNotice("The course video is not included in this front-end prototype.")}
+              >
+                <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
+                  <path d="M9 5.5v17l14-8.5z" fill="currentColor" />
+                </svg>
+              </button>
             </div>
 
             {stage.heading ? (
@@ -183,9 +197,6 @@ export function ELearning() {
                     </div>
                   </>
                 )}
-                <p className={s.notice} role="status">
-                  {notice}
-                </p>
               </div>
             ) : (
               <div className={s.details}>
@@ -197,6 +208,9 @@ export function ELearning() {
                 </p>
               </div>
             )}
+            <p className={s.notice} role="status">
+              {notice}
+            </p>
           </article>
         </div>
       </section>
@@ -212,10 +226,40 @@ export function ELearning() {
       </ul>
 
       <div className={s.claimRow}>
-        <button type="button" className={s.claim} aria-disabled="true" title="Finish every level to claim the certificate">
+        <button type="button" className={s.claim} aria-disabled="true" onClick={() => setClaimOpen(true)}>
           Claim Certificate
         </button>
       </div>
+
+      <Dialog open={claimOpen} onClose={() => setClaimOpen(false)} title="Certificate not ready yet">
+        <p className={s.claimText}>
+          The certificate unlocks when you finish every stage in Level 1. You have finished {done} of {stages.length}.
+        </p>
+        <ul className={s.claimList}>
+          {stages.map((st) => (
+            <li key={st.title} data-done={st.progress >= 100}>
+              <span>{st.title}</span>
+              <span>{st.progress >= 100 ? "Done" : `${st.progress}%`}</span>
+            </li>
+          ))}
+        </ul>
+        <div className={ui.actions}>
+          <button
+            type="button"
+            className={ui.primary}
+            onClick={() => {
+              setClaimOpen(false);
+              const next = stages.findIndex((st) => st.progress < 100);
+              if (next >= 0) {
+                setQuery("");
+                setActive(next);
+              }
+            }}
+          >
+            Continue {stages.find((st) => st.progress < 100)?.title}
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }

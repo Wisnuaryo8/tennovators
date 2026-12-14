@@ -6,6 +6,8 @@ this web app from that design.
 
 There is no backend. Sign-in, role checks and the chatbot run in the browser,
 and every figure on the dashboards is sample data copied from the Figma file.
+Anything you change (vouchers, alerts, settings, read notifications) is saved
+in `localStorage` and can be cleared from the Setting page.
 
 ## Demo accounts
 
@@ -19,11 +21,20 @@ when the tab closes. Each role is redirected away from the other role's pages.
 
 ## Screens
 
-- **Login**: shared by both roles.
+- **Login** and **Forgot Password**: shared by both roles. A reset request
+  shows up in the admin's notifications.
 - **Operator**: Dashboard (unit detail, carbon quota, score, leaderboard,
-  carbon production, fuel consumption), E-Learning, Chatbot.
+  carbon production, fuel consumption), Carbon Credit (redeem credit as
+  vouchers), E-Learning, Chatbot, Setting.
 - **Admin**: Operator Dashboard (operator profile, quota alert), Site Dashboard
-  (site summary, site scope, unit population, unit carbon production), Chatbot.
+  (site summary, site scope, unit population, unit carbon production), Unit
+  Dashboard, Chatbot, Setting.
+- **Shared parts**: notifications, the reporting period picker, and full views
+  of the leaderboard and carbon production cards.
+
+The Figma file has frames for Login, the three dashboards, E-Learning and
+Chatbot. Forgot Password, Carbon Credit, Unit Dashboard, Setting and the
+notification panel are not in the file; they reuse its cards, colors and type.
 
 ## Stack
 

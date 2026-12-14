@@ -11,7 +11,7 @@ import {
   SelectBox,
 } from "@/components/dashboard/cards";
 import s from "@/components/dashboard/dashboard.module.css";
-import { siteLeaderboard, siteSelf } from "@/data/dashboard";
+import { operatorLeaderboard, operatorSelf, siteLeaderboard, siteSelf } from "@/data/dashboard";
 
 export const metadata: Metadata = {
   title: "Site Dashboard",
@@ -24,7 +24,12 @@ export default function AdminSiteDashboard() {
       <div className={s.stack}>
         <div className={s.rowSite}>
           <SiteSummaryCard />
-          <Leaderboard rows={siteLeaderboard} self={siteSelf} withSelect />
+          <Leaderboard
+            scopes={[
+              { label: "Site", column: "Site", rows: siteLeaderboard, self: siteSelf, selfNote: "this site" },
+              { label: "Operator", column: "Operator", rows: operatorLeaderboard, self: operatorSelf, selfNote: "from this site" },
+            ]}
+          />
         </div>
         <SectionBar title="Site Scope" tone="grey" size="md">
           <SelectBox label="All" options={["Site Kalimantan Selatan"]} ariaLabel="Site scope" />

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { homeFor, signOut, useSession, type Role } from "@/lib/auth";
+import { Notifications } from "./Notifications";
 import s from "./shell.module.css";
 
 type LinkItem = { label: string; href: string; icon: string };
@@ -25,6 +26,7 @@ const NAV: Record<Role, NavItem[]> = {
       children: [
         { label: "Operator Dashboard", href: "/admin/operator" },
         { label: "Site Dashboard", href: "/admin/site" },
+        { label: "Unit Dashboard", href: "/admin/unit" },
       ],
     },
     { label: "Chatbot", href: "/admin/chatbot", icon: "nav-chatbot" },
@@ -78,9 +80,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
           />
         </Link>
         <div className={s.headerEnd}>
-          <button type="button" className={s.iconButton} aria-label="Notifications">
-            <Icon name="bell" size={30} />
-          </button>
+          <Notifications role={role} />
           <ProfileMenu name={session.name} avatar={session.avatar} role={role} onLogOut={logOut} />
           <button
             type="button"
@@ -121,10 +121,15 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               ),
             )}
             <li>
-              <button type="button" className={s.navItem} aria-disabled="true" title="Settings are not part of the prototype">
+              <Link
+                href={`/${role}/settings`}
+                className={s.navItem}
+                aria-current={pathname === `/${role}/settings` ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
                 <Icon name="nav-setting" size={25} />
                 Setting
-              </button>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -225,6 +230,10 @@ function ProfileMenu({
       {open && (
         <div className={s.profileMenu} role="menu">
           <p className={s.profileRole}>{role === "admin" ? "Admin" : "Operator"}</p>
+          <Link href={`/${role}/settings`} role="menuitem" className={s.profileMenuItem} onClick={() => setOpen(false)}>
+            <Icon name="nav-setting" size={22} />
+            Setting
+          </Link>
           <button type="button" role="menuitem" className={s.profileMenuItem} onClick={onLogOut}>
             <Icon name="nav-logout" size={22} />
             Log Out

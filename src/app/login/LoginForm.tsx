@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Icon } from "@/components/Icon";
@@ -16,7 +17,6 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
-  const [note, setNote] = useState("");
 
   useEffect(() => {
     if (session) router.replace(homeFor(session.role));
@@ -120,17 +120,13 @@ export function LoginForm() {
             </span>
             Remember Me
           </label>
-          <button
-            type="button"
-            className={s.forgot}
-            onClick={() => setNote("Password reset is not part of this front-end prototype. Use a demo account below.")}
-          >
+          <Link href="/forgot-password" className={s.forgot}>
             Forgot Password?
-          </button>
+          </Link>
         </div>
 
         <p className={s.message} role="alert" id={`${id}-error`}>
-          {error || note}
+          {error}
         </p>
 
         <button type="submit" className={s.submit} data-ready={ready}>

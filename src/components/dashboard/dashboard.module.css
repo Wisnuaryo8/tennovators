@@ -121,6 +121,98 @@
   border-radius: 2.6px;
 }
 
+/* The same mark as a real button: a 40px hit area around the 27px Figma square. */
+.expandButton {
+  top: 6px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 0;
+}
+
+.expandButton svg {
+  box-sizing: content-box;
+  padding: 5px;
+  background: var(--surface);
+  border: 0.66px solid var(--field-line);
+  border-radius: 2.6px;
+}
+
+.expandButton:hover svg {
+  border-color: var(--gold);
+  background: #fff6c2;
+}
+
+.expandButton:active svg {
+  background: var(--yellow);
+}
+
+/* Full views opened from a card */
+
+.fullChart {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 4px 0 0;
+}
+
+.fullTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.fullTable th {
+  padding: 8px 12px;
+  border-bottom: 1.5px solid var(--divider);
+  font-family: var(--font-poppins);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: left;
+}
+
+.fullTable td {
+  padding: 8px 12px;
+}
+
+.fullTable tbody tr:nth-child(odd) {
+  background: var(--row);
+}
+
+.fullTable th:last-child,
+.fullTable td:last-child {
+  text-align: right;
+}
+
+.fullTableSelf td {
+  font-weight: 700;
+  background: var(--yellow);
+}
+
+.fullTableSelf span {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.rangeWrap {
+  position: relative;
+  justify-self: end;
+}
+
+.rangeList {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin-bottom: 8px;
+}
+
+.rangeList dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* Toolbar */
 
 .toolbar {
@@ -166,13 +258,20 @@
 }
 
 .range {
-  justify-self: end;
   display: flex;
   align-items: center;
   height: 36px;
   border: 1.5px solid var(--line);
   border-radius: 5.6px;
   overflow: hidden;
+}
+
+.range:hover {
+  border-color: var(--gold);
+}
+
+.range[aria-expanded="true"] {
+  border-color: var(--ink);
 }
 
 .rangeLabel {
@@ -745,10 +844,21 @@
   flex-direction: column;
   align-items: center;
   gap: 7px;
+  padding: 4px 6px;
+  border-radius: 8px;
   font-family: var(--font-rubik);
   font-size: 14px;
   line-height: 17px;
   color: var(--muted);
+}
+
+.redeem:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.redeem:active {
+  background: #fff6c2;
 }
 
 @container (max-width: 560px) {
@@ -1508,4 +1618,81 @@
     width: auto;
     height: 1.5px;
   }
+}
+
+/* Added screens: sort popover, assigned operator, empty results */
+
+.sortWrap {
+  position: relative;
+  flex: none;
+}
+
+.sortButton {
+  display: grid;
+  border-radius: 5px;
+}
+
+.sortButton:hover {
+  outline: 1.5px solid var(--gold);
+}
+
+.sortList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+}
+
+.sortList button {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-family: var(--font-poppins);
+  font-weight: 500;
+  font-size: 13px;
+  text-align: left;
+}
+
+.sortList button:hover {
+  background: var(--surface);
+}
+
+.sortList button[aria-pressed="true"] {
+  background: var(--yellow);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.assignedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.noResult {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.noResult strong {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.noResult p {
+  max-width: 60ch;
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.noResult button {
+  margin-top: 8px;
 }

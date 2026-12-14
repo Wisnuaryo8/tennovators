@@ -27,7 +27,9 @@ export default function OperatorDashboard() {
             <DetailUnitCard />
           </Card>
           <OperatorSummaryCard />
-          <Leaderboard rows={operatorLeaderboard} self={operatorSelf} />
+          <Leaderboard
+            scopes={[{ label: "Site", column: "Operator", rows: operatorLeaderboard, self: operatorSelf, selfNote: "you" }]}
+          />
         </div>
         <div className={`${s.row} ${s.rowBottom}`}>
           <CarbonProductionCard />

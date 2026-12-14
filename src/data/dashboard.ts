@@ -76,6 +76,8 @@ export const operatorProfile = {
     avatar: "/images/avatar-theodosius.webp",
   },
   credit: "Rp120.000",
+  /** The same balance as a number, before any voucher is redeemed in the prototype. */
+  creditValue: 120000,
 };
 
 export const site = {

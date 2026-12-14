@@ -1,9 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useCallback, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import ui from "@/components/ui/ui.module.css";
+import { useDismiss } from "@/components/ui/useDismiss";
 import { operatorProfile, quota, site, unitCarbon, unitPopulation } from "@/data/dashboard";
+import { useSession } from "@/lib/auth";
+import { sendQuotaAlert, useProto } from "@/lib/store";
 import { AvgFuelBlock, Card, DetailUnitCard, QuotaHeader, QuotaScoreRow, SelectBox } from "./cards";
 import { Donut, HalfGauge, UnitBars } from "./charts";
 import s from "./dashboard.module.css";
@@ -59,7 +64,9 @@ export function OperatorProfileCard() {
 }
 
 export function QuotaAlertCard() {
-  const [sent, setSent] = useState(false);
+  const admin = useSession();
+  const { quotaAlerts } = useProto();
+  const sent = quotaAlerts.length > 0;
   const percent = Math.round((quota.used / quota.total) * 100);
   return (
     <Card className={s.quotaCard} label="Carbon quota and score">
@@ -68,13 +75,20 @@ export function QuotaAlertCard() {
         <p>
           <b>{operatorProfile.name}</b> has used <b>{percent}%</b> of his quota
         </p>
-        <button type="button" className={s.sendAlert} aria-pressed={sent} onClick={() => setSent(true)}>
+        <button
+          type="button"
+          className={s.sendAlert}
+          aria-pressed={sent}
+          onClick={() => {
+            if (!sent) sendQuotaAlert(admin?.name ?? "Admin");
+          }}
+        >
           {sent ? "Alert Sent" : "Send Alert"}
           {!sent && <Icon name="warning" size={18} />}
         </button>
       </div>
       <p className="sr-only" role="status">
-        {sent ? `Alert sent to ${operatorProfile.name}.` : ""}
+        {sent ? `Alert sent to ${operatorProfile.name}. It shows up in his notifications.` : ""}
       </p>
     </Card>
   );
@@ -247,7 +261,27 @@ export function UnitPopulationCard() {
   );
 }
 
+const SORTS = [
+  { id: "high", label: "Highest first" },
+  { id: "low", label: "Lowest first" },
+  { id: "name", label: "Unit type A to Z" },
+] as const;
+
 export function UnitCarbonCard() {
+  const [type, setType] = useState("All");
+  const [sort, setSort] = useState<(typeof SORTS)[number]["id"]>("high");
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const menuId = useId();
+  useDismiss(open, close, wrap, button);
+
+  const rows = unitCarbon
+    .filter((u) => type === "All" || u.label === type)
+    .slice()
+    .sort((a, b) => (sort === "name" ? a.label.localeCompare(b.label) : sort === "high" ? b.value - a.value : a.value - b.value));
+
   return (
     <Card className={`${s.softCard} ${s.unitCarbon}`} label="Carbon production by unit">
       <div className={s.cardHead}>
@@ -255,13 +289,45 @@ export function UnitCarbonCard() {
         <Icon name="info-grey" size={16} />
       </div>
       <div className={s.unitCarbonFilter}>
-        <SelectBox label="All" options={unitCarbon.map((u) => u.label)} ariaLabel="Unit type" />
-        <button type="button" aria-label="Filter">
-          <Icon name="filter-button" size={32} />
-        </button>
+        <SelectBox label="All" options={unitCarbon.map((u) => u.label)} ariaLabel="Unit type" value={type} onChange={setType} />
+        <div className={s.sortWrap} ref={wrap}>
+          <button
+            ref={button}
+            type="button"
+            className={s.sortButton}
+            aria-label={`Sort: ${SORTS.find((o) => o.id === sort)?.label}`}
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name="filter-button" size={32} />
+          </button>
+          {open && (
+            <div id={menuId} className={ui.popover} role="dialog" aria-label="Sort units">
+              <h3>Sort by</h3>
+              <ul className={s.sortList}>
+                {SORTS.map((o) => (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      aria-pressed={sort === o.id}
+                      onClick={() => {
+                        setSort(o.id);
+                        close();
+                        button.current?.focus();
+                      }}
+                    >
+                      {o.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
       <div className={s.unitCarbonChart}>
-        <UnitBars rows={unitCarbon} />
+        <UnitBars rows={rows} />
       </div>
     </Card>
   );
@@ -289,5 +355,32 @@ function UnitSectionBar() {
         <SelectBox label="PC300-8M2" ariaLabel="Unit model" />
       </div>
     </div>
+  );
+}
+
+/** The operator who runs the selected unit (in the Figma file, Wisnu Aryo on the PC300-8M2). */
+export function AssignedOperatorCard() {
+  const p = operatorProfile;
+  return (
+    <Card className={s.summary} label="Assigned operator">
+      <div className={s.assignedHead}>
+        <h2 className={s.cardTitle}>Assigned Operator</h2>
+        <Link href="/admin/operator" className={ui.textLink}>
+          Open operator dashboard
+        </Link>
+      </div>
+      <div className={s.profileTop}>
+        <Image src={p.avatar} alt="" width={60} height={60} />
+        <div>
+          <strong>{p.name}</strong>
+          <span className={s.profileMeta}>{p.id}</span>
+          <p className={s.profileSite}>
+            <Icon name="pin-small" size={14} />
+            {p.site}
+          </p>
+        </div>
+      </div>
+      <QuotaScoreRow />
+    </Card>
   );
 }

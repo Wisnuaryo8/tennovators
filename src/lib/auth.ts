@@ -89,6 +89,31 @@ export function signOut() {
   notify();
 }
 
+/** The demo account with this username, without its password. */
+export function findAccount(username: string): Session | null {
+  const account = demoAccounts.find((a) => a.username === username.trim().toLowerCase());
+  return account ? { username: account.username, role: account.role, name: account.name, avatar: account.avatar } : null;
+}
+
+function readRemembered() {
+  return window.localStorage.getItem(STORAGE_KEY) !== null;
+}
+
+/** `true` when the session survives closing the tab ("Remember Me"). */
+export function useRemembered(): boolean {
+  return useSyncExternalStore(subscribe, readRemembered, () => false);
+}
+
+/** Moves the current session between localStorage (kept) and sessionStorage (ends with the tab). */
+export function setRemembered(remember: boolean) {
+  const raw = readRaw();
+  if (!raw) return;
+  window.localStorage.removeItem(STORAGE_KEY);
+  window.sessionStorage.removeItem(STORAGE_KEY);
+  (remember ? window.localStorage : window.sessionStorage).setItem(STORAGE_KEY, raw);
+  notify();
+}
+
 /** `undefined` until the browser storage has been read, then the session or `null`. */
 export function useSession(): Session | null | undefined {
   const raw = useSyncExternalStore<string | null | undefined>(subscribe, readRaw, () => undefined);

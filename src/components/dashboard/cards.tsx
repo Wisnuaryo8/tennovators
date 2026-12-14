@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
+import { Dialog } from "@/components/ui/Dialog";
+import ui from "@/components/ui/ui.module.css";
+import { useDismiss } from "@/components/ui/useDismiss";
 import {
   carbonProduction,
   fuelConsumption,
@@ -14,6 +17,9 @@ import {
   unit,
   type LeaderRow,
 } from "@/data/dashboard";
+import { useSession } from "@/lib/auth";
+import { formatRupiah } from "@/lib/format";
+import { useProto, type Period } from "@/lib/store";
 import { CarbonProductionChart, Donut, FuelConsumptionChart, FuelScale, HalfGauge } from "./charts";
 import s from "./dashboard.module.css";
 
@@ -37,13 +43,14 @@ export function Unit({ children }: { children: ReactNode }) {
   return <span className={s.unitText}>{children}</span>;
 }
 
-export function ExpandMark() {
+/** The expand mark from the Figma cards, as a button that opens the card's full view. */
+function ExpandButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <span className={s.expand} aria-hidden>
-      <svg width="16" height="16" viewBox="0 0 16 16">
+    <button type="button" className={`${s.expand} ${s.expandButton}`} aria-label={label} onClick={onClick}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
         <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="#2c2e34" strokeWidth="1.8" />
       </svg>
-    </span>
+    </button>
   );
 }
 
@@ -52,17 +59,24 @@ export function SelectBox({
   options,
   className = "",
   ariaLabel,
+  value,
+  onChange,
 }: {
   label: string;
   options?: string[];
   className?: string;
   ariaLabel: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }) {
+  const choices = [label, ...(options ?? []).filter((o) => o !== label)];
   return (
     <label className={`${s.selectBox} ${className}`}>
       <span className="sr-only">{ariaLabel}</span>
-      <select defaultValue={label}>
-        {[label, ...(options ?? []).filter((o) => o !== label)].map((o) => (
+      <select
+        {...(onChange ? { value: value ?? label, onChange: (e) => onChange(e.target.value) } : { defaultValue: label })}
+      >
+        {choices.map((o) => (
           <option key={o}>{o}</option>
         ))}
       </select>
@@ -76,7 +90,9 @@ export function SelectBox({
 const PERIODS = ["Weekly", "Monthly", "Annual"] as const;
 
 export function DashboardToolbar({ title = "Dashboard" }: { title?: string }) {
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>("Weekly");
+  const role = useSession()?.role ?? "operator";
+  const state = useProto();
+  const [period, setPeriod] = useState<Period>(state.settings[role].defaultPeriod);
   return (
     <div className={s.toolbar}>
       <h1 className={s.pageTitle}>{title}</h1>
@@ -87,13 +103,53 @@ export function DashboardToolbar({ title = "Dashboard" }: { title?: string }) {
           </button>
         ))}
       </div>
-      <button type="button" className={s.range}>
+      <RangeButton />
+    </div>
+  );
+}
+
+/** "This Week" opens a note on which days the sample data covers, since no other range exists yet. */
+function RangeButton() {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const panelId = useId();
+  useDismiss(open, close, wrap, button);
+  const { days, lastActual } = carbonProduction;
+
+  return (
+    <div className={s.rangeWrap} ref={wrap}>
+      <button
+        ref={button}
+        type="button"
+        className={s.range}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+      >
         <span className={s.rangeLabel}>
           <Icon name="calendar" size={22} />
           This Week
         </span>
         <Icon name="select-button" size={34} />
       </button>
+      {open && (
+        <div id={panelId} className={ui.popover} role="dialog" aria-label="Reporting period">
+          <h3>This week</h3>
+          <dl className={s.rangeList}>
+            <dt>Recorded</dt>
+            <dd>
+              {days[0]} to {days[lastActual]}
+            </dd>
+            <dt>Forecast</dt>
+            <dd>
+              {days[lastActual + 1]} to {days[days.length - 1]}
+            </dd>
+          </dl>
+          <p>Other date ranges need live Komtrax readings, which this prototype does not have.</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -137,13 +193,15 @@ export function SectionBar({
   );
 }
 
-export function UnitTypeSelect() {
+export const UNIT_TYPES = ["Excavator", "Wheel Loader", "Bulldozer", "Motor Grader", "Dump Truck"];
+
+export function UnitTypeSelect({ value, onChange }: { value?: string; onChange?: (value: string) => void }) {
   return (
     <label className={s.fieldSelect}>
       <span className="sr-only">Unit type</span>
-      <select defaultValue="">
+      <select {...(onChange ? { value: value ?? "", onChange: (e) => onChange(e.target.value) } : { defaultValue: "" })}>
         <option value="">Select Unit Type</option>
-        {["Excavator", "Wheel Loader", "Bulldozer", "Motor Grader", "Dump Truck"].map((o) => (
+        {UNIT_TYPES.map((o) => (
           <option key={o}>{o}</option>
         ))}
       </select>
@@ -152,10 +210,25 @@ export function UnitTypeSelect() {
   );
 }
 
-export function SearchField({ placeholder, size = 28 }: { placeholder: string; size?: 28 | 34 }) {
+export function SearchField({
+  placeholder,
+  size = 28,
+  value,
+  onChange,
+}: {
+  placeholder: string;
+  size?: 28 | 34;
+  value?: string;
+  onChange?: (value: string) => void;
+}) {
   return (
     <form className={s.search} data-size={size} role="search" onSubmit={(e) => e.preventDefault()}>
-      <input type="search" placeholder={placeholder} aria-label={placeholder} />
+      <input
+        type="search"
+        placeholder={placeholder}
+        aria-label={placeholder}
+        {...(onChange ? { value: value ?? "", onChange: (e) => onChange(e.target.value) } : {})}
+      />
       <button type="submit" aria-label="Search">
         <Icon name="search-button" size={size} />
       </button>
@@ -290,6 +363,7 @@ export function QuotaScoreRow() {
 }
 
 export function OperatorSummaryCard() {
+  const balance = useCreditBalance();
   return (
     <Card className={s.summary} label="Operator summary">
       <div className={s.summaryTop}>
@@ -307,42 +381,64 @@ export function OperatorSummaryCard() {
           <Icon name="coin" size={36} />
           <p>
             <span>Carbon Credit</span>
-            <strong>{operatorProfile.credit}</strong>
+            <strong>{formatRupiah(balance)}</strong>
           </p>
         </div>
-        <button type="button" className={s.redeem}>
+        <Link href="/operator/redeem" className={s.redeem}>
           <Icon name="redeem" size={36} />
           Redeem
-        </button>
+        </Link>
       </div>
       <QuotaScoreRow />
     </Card>
   );
 }
 
-export function Leaderboard({
-  rows,
-  self,
-  withSelect = false,
-}: {
+/** Credit left after the vouchers redeemed in this browser. */
+export function useCreditBalance() {
+  const { vouchers } = useProto();
+  return operatorProfile.creditValue - vouchers.reduce((sum, v) => sum + v.amount, 0);
+}
+
+type Scope = {
+  /** Shown in the card's header row, as in Figma ("Site"). */
+  label: string;
+  /** What each row is, used as the column name in the full view. */
+  column: string;
   rows: LeaderRow[];
   self: { rank: number; name: string; score: string };
-  withSelect?: boolean;
-}) {
+  /** Says who the highlighted last row is, e.g. "you". */
+  selfNote: string;
+};
+
+export function Leaderboard({ scopes }: { scopes: Scope[] }) {
+  const [scopeLabel, setScopeLabel] = useState(scopes[0].label);
+  const [expanded, setExpanded] = useState(false);
+  const scope = scopes.find((sc) => sc.label === scopeLabel) ?? scopes[0];
+  const withSelect = scopes.length > 1;
   return (
     <Card className={s.leaderboard} label="Leaderboard">
       <div className={s.cardHead}>
         <h2 className={s.cardTitle}>Leaderboard</h2>
-        <ExpandMark />
+        <ExpandButton label="Open the full leaderboard" onClick={() => setExpanded(true)} />
       </div>
-      {withSelect && <SelectBox label="Site" options={["Operator"]} ariaLabel="Leaderboard scope" className={s.lbSelect} />}
+      {withSelect && (
+        <SelectBox
+          label={scopes[0].label}
+          options={scopes.map((sc) => sc.label)}
+          ariaLabel="Leaderboard scope"
+          className={s.lbSelect}
+          value={scopeLabel}
+          onChange={setScopeLabel}
+        />
+      )}
       <div className={s.lbTable} data-select={withSelect}>
         <div className={s.lbHead}>
-          <span>Site</span>
+          <span>{scope.label}</span>
           <span>Score</span>
         </div>
         <ol className={s.lbList} tabIndex={0} aria-label="Ranking">
-          {rows.map((r, i) => (
+          {scope.rows.map((r, i) => (
             <li key={`${r.name}-${i}`}>
               <span>
                 {i + 1}. {r.name}
@@ -353,17 +449,47 @@ export function Leaderboard({
         </ol>
         <p className={s.lbSelf}>
           <span>
-            {self.rank}. {self.name}
+            {scope.self.rank}. {scope.self.name}
           </span>
-          <span>{self.score}</span>
+          <span>{scope.self.score}</span>
         </p>
       </div>
+
+      <Dialog open={expanded} onClose={() => setExpanded(false)} title={withSelect ? `Leaderboard: ${scope.label}` : "Leaderboard"}>
+        <table className={s.fullTable}>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">{scope.column}</th>
+              <th scope="col">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {scope.rows.map((r, i) => (
+              <tr key={`${r.name}-${i}`}>
+                <td>{i + 1}</td>
+                <td>{r.name}</td>
+                <td>{r.score}</td>
+              </tr>
+            ))}
+            <tr className={s.fullTableSelf}>
+              <td>{scope.self.rank}</td>
+              <td>
+                {scope.self.name} <span>({scope.selfNote})</span>
+              </td>
+              <td>{scope.self.score}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className={ui.status}>Scores run from 0 to 10. Sample data from the Figma prototype.</p>
+      </Dialog>
     </Card>
   );
 }
 
 export function CarbonProductionCard() {
   const c = carbonProduction;
+  const [expanded, setExpanded] = useState(false);
   return (
     <Card className={s.production} label="Carbon production">
       <div className={s.cardHead}>
@@ -373,7 +499,7 @@ export function CarbonProductionCard() {
             (kg <Co2 />)
           </Unit>
         </h2>
-        <ExpandMark />
+        <ExpandButton label="Open carbon production by day" onClick={() => setExpanded(true)} />
       </div>
       <div className={s.productionBody}>
         <div className={s.productionSide}>
@@ -403,6 +529,33 @@ export function CarbonProductionCard() {
         </div>
         <CarbonProductionChart days={c.days} values={c.values} lastActual={c.lastActual} />
       </div>
+
+      <Dialog open={expanded} onClose={() => setExpanded(false)} title="Carbon production by day" wide>
+        <div className={s.fullChart}>
+          <CarbonProductionChart days={c.days} values={c.values} lastActual={c.lastActual} />
+        </div>
+        <table className={s.fullTable}>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">kg CO₂</th>
+              <th scope="col">Reading</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.days.map((day, i) => (
+              <tr key={day}>
+                <td>{day}</td>
+                <td>{c.values[i].toLocaleString("id-ID", { minimumFractionDigits: 1 })}</td>
+                <td>{i <= c.lastActual ? "Recorded" : "Forecast"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className={ui.status}>
+          Total {c.total}, average {c.average}. Sample data from the Figma prototype.
+        </p>
+      </Dialog>
     </Card>
   );
 }
