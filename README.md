@@ -1,8 +1,16 @@
 # UT ACE
 
-Front-end build of **UT ACE**, a carbon management dashboard for heavy equipment
-operators at United Tractors. A friend designed the interface in Figma; I built
-this web app from that design.
+> **Competition prototype, not a United Tractors product.** UT ACE was made
+> during my internship at United Tractors as our entry for Innoventure 2024,
+> where it won 1st place. It is not an official United Tractors application or
+> service. The United Tractors name and logo belong to PT United Tractors Tbk.
+> The other prototype from the same internship is
+> [Hello MecSher](https://github.com/Wisnuaryo8/hello-mecsher), made for UT
+> Digital Hackathon 2024.
+
+Front-end build of **UT ACE**, a carbon management dashboard concept for heavy
+equipment operators at United Tractors. A friend designed the interface in
+Figma; I built this web app from that design.
 
 There is no backend. Sign-in, role checks and the chatbot run in the browser,
 and every figure on the dashboards is sample data copied from the Figma file.
